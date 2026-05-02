@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Профиль — TAVREX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+            },
+            colors: {
+              dim: "#888888",
+              surface: "#111111",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      ::selection {
+        background: rgba(255, 255, 255, 0.20);
+        color: #fff;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.04);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.28);
+      }
+      body {
+        background: #000;
+      }
+      .card-surface {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+      }
+      .card-surface:hover {
+        border-color: rgba(255, 255, 255, 0.16);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(255, 255, 255, 0.04);
+      }
+      .sidebar-link {
+        transition: background 0.2s ease, color 0.2s ease;
+        border-radius: 0.75rem;
+        border-left: 3px solid transparent;
+      }
+      .sidebar-link:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+      }
+      .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.08);
+        border-left-color: #fff;
+        color: #fff;
+        box-shadow: inset 0 0 0 0 transparent;
+      }
+      .glow-behind {
+        pointer-events: none;
+        background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 255, 255, 0.04), transparent 72%);
+      }
+      #sidebar-backdrop {
+        transition: opacity 0.2s ease;
+      }
+      #sidebar-panel {
+        transition: transform 0.25s ease;
+      }
+      .search-input:focus {
+        border-color: rgba(255, 255, 255, 0.35);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+        outline: none;
+      }
+      .timeline-dot {
+        box-shadow: 0 0 0 2px #000;
+      }
+      .btn-blue {
+        background: #fff;
+        color: #000;
+        border: 1px solid rgba(255, 255, 255, 0.80);
+        transition: transform 0.2s ease, filter 0.2s ease;
+      }
+      .btn-blue:hover {
+        transform: translateY(-1px);
+        filter: brightness(0.97);
+      }
+    </style>
+  </head>
+  <body class="font-sans text-white antialiased">
+    <script>
+      (function () {
+        try {
+          var s = sessionStorage.getItem("tavrexSession");
+          if (!s) {
+            window.location.replace("./index.html");
+            return;
+          }
+          var p = JSON.parse(s);
+          if (!p || !p.id) window.location.replace("./index.html");
+        } catch (e) {
+          window.location.replace("./index.html");
+        }
+      })();
+    </script>
+
+    <!-- Mobile sidebar backdrop -->
+    <div
+      id="sidebar-backdrop"
+      class="fixed inset-0 z-30 bg-black/70 opacity-0 pointer-events-none lg:hidden"
+      aria-hidden="true"
+    ></div>
+
+    <div class="flex min-h-screen min-h-[100dvh]">
+      <!-- Sidebar -->
+      <aside
+        id="sidebar-panel"
+        class="fixed inset-y-0 left-0 z-40 flex w-[min(288px,88vw)] -translate-x-full flex-col border-r border-white/10 bg-[#000] lg:static lg:z-0 lg:translate-x-0 lg:w-[260px] lg:shrink-0"
+      >
+        <div class="glow-behind absolute inset-0 opacity-90"></div>
+        <div class="relative flex items-center justify-between border-b border-white/10 px-4 py-5 lg:px-5">
+          <div>
+            <p class="text-lg font-extrabold tracking-tight text-white lg:text-xl">TAVREX</p>
+            <p class="mt-0.5 font-mono text-[10px] text-white/40">панель управления</p>
+          </div>
+          <button
+            type="button"
+            id="sidebar-close"
+            class="rounded-lg border border-white/8 p-2 text-dim lg:hidden hover:text-white hover:border-white/15 transition"
+            aria-label="Закрыть меню"
+          >
+            <span data-lucide="x" class="h-5 w-5"></span>
+          </button>
+        </div>
+
+        <nav class="relative flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
+          <a href="./dashboard.html" class="sidebar-link active flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium text-white">
+            <span data-lucide="user" class="h-4 w-4 shrink-0 text-white/80"></span>
+            Профиль
+          </a>
+          <a href="./index.html#go" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium text-dim hover:text-white">
+            <span data-lucide="car" class="h-4 w-4 shrink-0"></span>
+            TAVREX.Такси
+          </a>
+          <a href="./index.html#work" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium text-dim hover:text-white">
+            <span data-lucide="briefcase" class="h-4 w-4 shrink-0"></span>
+            TAVREX.Работа
+          </a>
+          <a href="./index.html#market" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium text-dim hover:text-white">
+            <span data-lucide="store" class="h-4 w-4 shrink-0"></span>
+            TAVREX.Маркетплейс
+          </a>
+          <a href="./index.html#services" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium text-dim hover:text-white">
+            <span data-lucide="wrench" class="h-4 w-4 shrink-0"></span>
+            TAVREX.Сервис
+          </a>
+        </nav>
+
+        <div class="relative border-t border-white/10 p-3 lg:p-4">
+          <button
+            type="button"
+            id="sidebar-logout"
+            class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/8 bg-white/[0.04] py-3 text-sm font-semibold text-white/80 transition hover:border-white/15 hover:bg-white/[0.06] hover:text-white active:scale-[0.99]"
+          >
+            <span data-lucide="log-out" class="h-4 w-4"></span>
+            Выйти
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <div class="flex min-w-0 flex-1 flex-col bg-[#000]">
+        <header
+          class="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-white/10 bg-[#000]/90 px-4 py-4 backdrop-blur-md sm:px-6 lg:px-8"
+        >
+          <button
+            type="button"
+            id="sidebar-open"
+            class="rounded-xl border border-white/8 bg-[#111] p-2.5 text-white/80 lg:hidden hover:text-white hover:border-white/15 transition"
+            aria-label="Открыть меню"
+          >
+            <span data-lucide="menu" class="h-5 w-5"></span>
+          </button>
+          <h1 class="min-w-0 flex-1 text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">Профиль</h1>
+          <div class="relative w-full min-[480px]:w-auto min-[480px]:max-w-md min-[480px]:flex-1">
+            <span data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40"></span>
+            <input
+              type="search"
+              placeholder="Поиск по заказам и разделам…"
+              class="search-input w-full rounded-xl border border-white/10 bg-[#111] py-2.5 pl-10 pr-3 text-xs text-white placeholder:text-white/30"
+            />
+          </div>
+        </header>
+
+        <main class="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+          <div class="mx-auto max-w-[1100px]">
+            <div class="grid gap-6 lg:grid-cols-12 lg:gap-8">
+              <!-- Profile -->
+              <section class="card-surface relative rounded-2xl p-5 sm:rounded-3xl sm:p-7 lg:col-span-7">
+                <div class="glow-behind absolute inset-0 rounded-2xl opacity-70 sm:rounded-3xl"></div>
+                <a
+                  href="404.html"
+                  class="absolute right-4 top-4 rounded-xl border border-white/10 bg-[#000]/60 p-2 text-white/40 transition hover:border-white/15 hover:text-white/80 sm:right-6 sm:top-6"
+                  aria-label="Редактировать"
+                >
+                  <span data-lucide="pencil" class="h-4 w-4"></span>
+                </a>
+                <div class="relative flex flex-col gap-6 sm:flex-row sm:items-start">
+                  <div
+                    class="mx-auto h-24 w-24 shrink-0 rounded-full border border-white/8 bg-gradient-to-br bg-white/5 sm:mx-0 sm:h-28 sm:w-28"
+                  ></div>
+                  <div class="min-w-0 flex-1 text-center sm:text-left">
+                    <h2 id="dash-display-name" class="text-lg font-bold tracking-tight sm:text-xl">Прохорова Николь</h2>
+                    <p class="mt-1 font-mono text-[11px] text-white/40">TAVREX ID · <span id="dash-tid">—</span></p>
+                    <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2">
+                      <div class="rounded-xl border border-white/4 bg-[#000]/60 px-4 py-3">
+                        <dt class="text-[10px] font-medium uppercase tracking-wider text-white/40">Регистрация</dt>
+                        <dd class="mt-1 font-mono text-[13px] text-white/90">2024-03-12</dd>
+                      </div>
+                      <div class="rounded-xl border border-white/4 bg-[#000]/60 px-4 py-3">
+                        <dt class="text-[10px] font-medium uppercase tracking-wider text-white/40">Город</dt>
+                        <dd class="mt-1 text-white/90">Геническ</dd>
+                      </div>
+                      <div class="rounded-xl border border-white/4 bg-[#000]/60 px-4 py-3 sm:col-span-2">
+                        <dt class="text-[10px] font-medium uppercase tracking-wider text-white/40">Телефон</dt>
+                        <dd class="mt-1 font-mono text-[13px] text-white/90">+7 (990) 000-00-00</dd>
+                      </div>
+                    </dl>
+                    <div class="mt-6 flex flex-wrap justify-center gap-2 border-t border-white/4 pt-5 sm:justify-start">
+                      <a href="404.html" class="rounded-xl border border-white/10 bg-[#000] p-2.5 text-white/40 transition hover:border-white/15 hover:text-white/80" aria-label="Соцсеть">
+                        <span data-lucide="message-circle" class="h-4 w-4"></span>
+                      </a>
+                      <a href="404.html" class="rounded-xl border border-white/10 bg-[#000] p-2.5 text-white/40 transition hover:border-white/15 hover:text-white/80" aria-label="Канал">
+                        <span data-lucide="send" class="h-4 w-4"></span>
+                      </a>
+                      <a href="404.html" class="rounded-xl border border-white/10 bg-[#000] p-2.5 text-white/40 transition hover:border-white/15 hover:text-white/80" aria-label="Видео">
+                        <span data-lucide="play" class="h-4 w-4"></span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Premium -->
+              <section class="card-surface relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#111] to-[#000] p-5 sm:rounded-3xl sm:p-6 lg:col-span-5">
+                <div class="glow-behind absolute inset-0 opacity-60"></div>
+                <div class="relative">
+                  <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">Подписка</p>
+                  <h3 class="mt-1 text-lg font-bold sm:text-xl">TAVREX Premium</h3>
+                  <ul class="mt-4 space-y-3 text-sm leading-relaxed text-white/80">
+                    <li class="flex gap-2">
+                      <span data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-white/50"></span>
+                      Приоритет в заказах и откликах
+                    </li>
+                    <li class="flex gap-2">
+                      <span data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-white/50"></span>
+                      Расширенные уведомления
+                    </li>
+                    <li class="flex gap-2">
+                      <span data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-white/50"></span>
+                      Поддержка в приложении
+                    </li>
+                  </ul>
+                  <a
+                    href="404.html"
+                    class="btn-blue mt-6 flex w-full items-center justify-center rounded-xl py-3 text-sm font-semibold active:scale-[0.99]"
+                  >
+                    Подписаться
+                  </a>
+                </div>
+              </section>
+
+              <!-- Последние заказы -->
+              <section class="card-surface relative rounded-2xl p-5 sm:rounded-3xl sm:p-7 lg:col-span-12">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h3 class="text-lg font-bold sm:text-xl">Последние заказы</h3>
+                    <p class="mt-1 text-xs text-white/40">Такси, маркет и сервисы в одной ленте</p>
+                  </div>
+                  <span class="font-mono text-[10px] text-white/30">обновлено 20.04.2026</span>
+                </div>
+                <div class="relative mt-8 pl-5 sm:pl-6">
+                  <div class="absolute bottom-3 left-[6px] top-3 w-px bg-white/8"></div>
+                  <ul class="space-y-4">
+                    <li class="relative">
+                      <span class="timeline-dot absolute -left-[19px] top-4 h-2.5 w-2.5 rounded-full border-2 border-white/15 bg-[#000]"></span>
+                      <div class="rounded-2xl border border-white/4 bg-[#000]/80 p-4 transition hover:border-white/10 hover:shadow-[0_4px_20px_rgba(255,255,255,0.04)]">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p class="font-semibold text-white/90">TAVREX GO · Поездка</p>
+                            <p class="mt-1 text-xs text-white/40">Геническ → Арабатская стрелка</p>
+                          </div>
+                          <div class="text-right">
+                            <span class="rounded-lg border border-white/10 bg-white/[0.02] px-2 py-1 font-mono text-[10px] text-dim">12.04.2026</span>
+                            <p class="mt-1 text-[10px] uppercase tracking-wider text-emerald-400/85">Выполнен</p>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="relative">
+                      <span class="timeline-dot absolute -left-[19px] top-4 h-2.5 w-2.5 rounded-full border-2 border-white/15 bg-[#000]"></span>
+                      <div class="rounded-2xl border border-white/4 bg-[#000]/80 p-4 transition hover:border-white/10 hover:shadow-[0_4px_20px_rgba(255,255,255,0.04)]">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p class="font-semibold text-white/90">Market · Заказ</p>
+                            <p class="mt-1 text-xs text-white/40">Заказ №1042 · доставка</p>
+                          </div>
+                          <div class="text-right">
+                            <span class="rounded-lg border border-white/10 bg-white/[0.02] px-2 py-1 font-mono text-[10px] text-dim">11.04.2026</span>
+                            <p class="mt-1 text-[10px] uppercase tracking-wider text-white/50">Доставлен</p>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                    <li class="relative">
+                      <span class="timeline-dot absolute -left-[19px] top-4 h-2.5 w-2.5 rounded-full border-2 border-white/15 bg-[#000]"></span>
+                      <div class="rounded-2xl border border-white/4 bg-[#000]/80 p-4 transition hover:border-white/10 hover:shadow-[0_4px_20px_rgba(255,255,255,0.04)]">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p class="font-semibold text-white/90">Сервис · Мастер</p>
+                            <p class="mt-1 text-xs text-white/40">Электрик · заявка №88</p>
+                          </div>
+                          <div class="text-right">
+                            <span class="rounded-lg border border-white/10 bg-white/[0.02] px-2 py-1 font-mono text-[10px] text-dim">09.04.2026</span>
+                            <p class="mt-1 text-[10px] uppercase tracking-wider text-white/50">В работе</p>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script>
+      (function () {
+        function doLogout() {
+          try {
+            sessionStorage.removeItem("tavrexSession");
+          } catch (e) {}
+          window.location.href = "./index.html";
+        }
+
+        try {
+          var raw = sessionStorage.getItem("tavrexSession");
+          if (raw) {
+            var d = JSON.parse(raw);
+            var nameEl = document.getElementById("dash-display-name");
+            var tidEl = document.getElementById("dash-tid");
+            if (nameEl && d.name) nameEl.textContent = d.name;
+            if (tidEl && d.id) tidEl.textContent = d.id;
+          }
+        } catch (e) {}
+
+        if (window.lucide && window.lucide.createIcons) {
+          window.lucide.createIcons({ attrs: { "stroke-width": "1.5" } });
+        }
+
+        var backdrop = document.getElementById("sidebar-backdrop");
+        var panel = document.getElementById("sidebar-panel");
+        var openBtn = document.getElementById("sidebar-open");
+        var closeBtn = document.getElementById("sidebar-close");
+
+        function openSidebar() {
+          if (!panel || !backdrop) return;
+          panel.classList.remove("-translate-x-full");
+          backdrop.classList.remove("opacity-0", "pointer-events-none");
+          backdrop.classList.add("opacity-100", "pointer-events-auto");
+          document.body.style.overflow = "hidden";
+          if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": "1.5" } });
+        }
+        function closeSidebar() {
+          if (!panel || !backdrop) return;
+          panel.classList.add("-translate-x-full");
+          backdrop.classList.add("opacity-0", "pointer-events-none");
+          backdrop.classList.remove("opacity-100", "pointer-events-auto");
+          document.body.style.overflow = "";
+        }
+
+        openBtn?.addEventListener("click", openSidebar);
+        closeBtn?.addEventListener("click", closeSidebar);
+        backdrop?.addEventListener("click", closeSidebar);
+        window.addEventListener(
+          "resize",
+          function () {
+            if (window.innerWidth >= 1024) closeSidebar();
+          },
+          { passive: true }
+        );
+
+        document.getElementById("sidebar-logout")?.addEventListener("click", doLogout);
+      })();
+    </script>
+  </body>
+</html>

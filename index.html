@@ -1,0 +1,1645 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TAVREX — Всё в одном месте</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+              mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+            },
+            colors: {
+              ink: "#000000",
+              dim: "#888888",
+            },
+            boxShadow: {
+              "soft-glow": "0 20px 90px rgba(0,0,0,0.75)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+      }
+      body {
+        background: #000;
+        overflow-x: hidden;
+      }
+      ::selection {
+        background: rgba(255, 255, 255, 0.20);
+        color: #fff;
+      }
+
+      /* Subtle premium grain */
+      .grain::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.09;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+      }
+
+      /* Cyber grid overlay */
+      .cyber-grid::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.035;
+        background-image:
+          linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+        background-size: 60px 60px;
+        mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,1) 0%, transparent 70%);
+        -webkit-mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,1) 0%, transparent 70%);
+      }
+
+      /* Subtle scanlines */
+      .scanlines::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.03;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(255,255,255,0.03) 2px,
+          rgba(255,255,255,0.03) 4px
+        );
+      }
+
+      .bg-fade {
+        background:
+          radial-gradient(980px 560px at 50% -90px, rgba(255, 255, 255, 0.075), transparent 58%),
+          radial-gradient(640px 480px at 8% 28%, rgba(255, 255, 255, 0.045), transparent 55%),
+          radial-gradient(640px 480px at 92% 22%, rgba(255, 255, 255, 0.04), transparent 55%),
+          radial-gradient(820px 680px at 50% 108%, rgba(255, 255, 255, 0.028), transparent 58%),
+          #000000;
+      }
+
+      .glass {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      }
+      .glass:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 12px 40px rgba(255, 255, 255, 0.04);
+      }
+
+      /* Liquid glass */
+      .liquid-glass {
+        position: relative;
+        isolation: isolate;
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.08) 100%);
+        backdrop-filter: blur(26px) saturate(0.92);
+        -webkit-backdrop-filter: blur(26px) saturate(0.92);
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        box-shadow: none;
+        transition: transform 0.25s ease, border-color 0.25s ease;
+      }
+      .liquid-glass:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.30);
+      }
+      .liquid-glass::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(
+          120deg,
+          rgba(255, 255, 255, 0.35) 0%,
+          rgba(255, 255, 255, 0) 35%,
+          rgba(255, 255, 255, 0) 65%,
+          rgba(255, 255, 255, 0.12) 100%
+        );
+        opacity: 0.22;
+        mix-blend-mode: soft-light;
+      }
+      .liquid-glass > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .nav-link-glass {
+        color: rgba(255, 255, 255, 0.72);
+        border-radius: 999px;
+        padding: 0.45rem 0.65rem;
+        font-size: clamp(0.62rem, 2.8vw, 0.75rem);
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        transition: color 200ms ease, background 200ms ease, border-color 200ms ease;
+        border: 1px solid transparent;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      @media (min-width: 640px) {
+        .nav-link-glass {
+          padding: 0.4rem 0.75rem;
+        }
+      }
+      .nav-link-glass:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+
+      .btn-tavrex-id {
+        font: inherit;
+        border-radius: 999px;
+        padding: 0.45rem 1rem;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: #fff;
+        color: #000;
+        border: 1px solid rgba(255, 255, 255, 0.95);
+        box-shadow: none;
+        transition: background 200ms ease, color 200ms ease, border-color 200ms ease, filter 200ms ease;
+      }
+      .btn-tavrex-id:hover {
+        background: rgba(255, 255, 255, 0.92);
+        filter: brightness(1.02);
+      }
+
+      /* Лого в герое */
+      .hero-logo {
+        display: block;
+        width: auto;
+        margin-inline: auto;
+        object-fit: contain;
+        max-width: min(96vw, 1100px);
+        max-height: clamp(200px, 48vw, 520px);
+      }
+      @media (min-width: 480px) {
+        .hero-logo {
+          max-height: clamp(240px, 42vw, 560px);
+        }
+      }
+      @media (min-width: 1024px) {
+        .hero-logo {
+          max-height: min(560px, 52vh);
+        }
+      }
+
+      /* Верхний бар */
+      .site-nav-shell {
+        position: relative;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.65rem 0.85rem;
+      }
+      @media (min-width: 900px) {
+        .site-nav-shell {
+          flex-wrap: nowrap;
+          gap: 0.75rem;
+          padding: 0.55rem 1rem;
+        }
+      }
+      .site-nav-brand-row {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        padding-right: 0;
+      }
+      @media (min-width: 900px) {
+        .site-nav-brand-row {
+          padding-right: 0;
+        }
+      }
+      .site-nav-id-btn {
+        position: static;
+        margin-left: 0;
+      }
+      @media (min-width: 900px) {
+        .site-nav-id-btn {
+          margin-left: auto;
+        }
+      }
+      .site-nav-links {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.2rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 0.35rem 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        scrollbar-width: none;
+      }
+      .site-nav-links::-webkit-scrollbar {
+        display: none;
+      }
+      @media (min-width: 900px) {
+        .site-nav-links {
+          flex: 1;
+          justify-content: center;
+          border-top: none;
+          padding: 0;
+          overflow: visible;
+        }
+      }
+
+      .thin-border {
+        border: 1px solid rgba(255, 255, 255, 0.09);
+      }
+
+      .link-dim {
+        color: #888;
+        transition: color 200ms ease;
+      }
+      .link-dim:hover {
+        color: #fff;
+      }
+
+      .btn-outline {
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        background: transparent;
+        color: #fff;
+        transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+      }
+      .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.95);
+        transform: translateY(-1px);
+      }
+
+      .btn-solid {
+        background: #fff;
+        color: #000;
+        transition: transform 200ms ease, filter 200ms ease;
+      }
+      .btn-solid:hover {
+        transform: translateY(-1px);
+        filter: brightness(0.97);
+      }
+
+      /* Orbit visualization */
+      .orbit-wrap {
+        position: relative;
+        width: min(520px, 88vw);
+        aspect-ratio: 1 / 1;
+        margin-inline: auto;
+        overflow: hidden;
+      }
+      .orbit-ring {
+        position: absolute;
+        inset: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .orbit-ring.inner {
+        width: 58%;
+        height: 58%;
+        opacity: 0.85;
+      }
+      .orbit-ring.outer {
+        width: 86%;
+        height: 86%;
+        opacity: 0.55;
+      }
+      .orbit-core {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 140px;
+        height: 140px;
+        border-radius: 26px;
+        background: radial-gradient(90px 90px at 35% 30%, rgba(255,255,255,0.22), rgba(255,255,255,0.03));
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: none;
+      }
+      .orbit-core::before {
+        content: "";
+        position: absolute;
+        inset: -60px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 62%);
+        filter: blur(14px);
+        opacity: 0.55;
+      }
+      .orbit-dot {
+        position: absolute;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: grid;
+        place-items: center;
+      }
+      .orbit-line {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 0;
+        height: 0;
+        transform: translate(-50%, -50%);
+      }
+      .orbit-line::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--w, 200px);
+        height: 1px;
+        background: rgba(255, 255, 255, 0.18);
+        transform-origin: 0 0;
+        transform: rotate(var(--rot, 0deg));
+        opacity: 0.65;
+      }
+
+      /* Accordion */
+      .acc {
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        background: rgba(255, 255, 255, 0.02);
+        transition: border-color 0.3s ease, background 0.3s ease;
+      }
+      .acc:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .acc button {
+        width: 100%;
+        text-align: left;
+      }
+      .acc .acc-panel {
+        max-height: 0px;
+        overflow: hidden;
+        transition: max-height 300ms ease;
+      }
+      .acc[data-open="true"] {
+        border-left: 2px solid rgba(255, 255, 255, 0.35);
+      }
+      .acc[data-open="true"] .acc-panel {
+        max-height: 260px;
+      }
+      .acc .chev {
+        transition: transform 300ms ease;
+        opacity: 0.9;
+      }
+      .acc[data-open="true"] .chev {
+        transform: rotate(180deg);
+      }
+
+      /* Модальное окно авторизации */
+      #auth-modal[hidden] {
+        display: none !important;
+      }
+      #auth-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      .auth-panel {
+        width: 100%;
+        max-width: 420px;
+        border-radius: 1.25rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: linear-gradient(165deg, rgba(17, 17, 17, 0.98) 0%, rgba(0, 0, 0, 0.98) 100%);
+        padding: 0;
+      }
+      .auth-panel input {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      /* ===== STICKY NAVBAR ===== */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        transition: padding 0.3s ease;
+      }
+      .site-header.scrolled {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+      .site-header.scrolled nav {
+        background: rgba(0, 0, 0, 0.70);
+        backdrop-filter: blur(20px) saturate(1.1);
+        -webkit-backdrop-filter: blur(20px) saturate(1.1);
+        border-color: rgba(255, 255, 255, 0.10);
+      }
+
+      /* ===== MOBILE MENU ===== */
+      .mobile-menu-btn {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+        color: #fff;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .mobile-menu-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.20);
+      }
+      .mobile-menu-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        background: rgba(0, 0, 0, 0.94);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      .mobile-menu-overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .mobile-menu-overlay a {
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.70);
+        padding: 0.6rem 1.5rem;
+        border-radius: 999px;
+        transition: color 0.2s ease, background 0.2s ease;
+      }
+      .mobile-menu-overlay a:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .mobile-menu-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+        color: #fff;
+        cursor: pointer;
+      }
+      @media (max-width: 899px) {
+        .mobile-menu-btn {
+          display: grid;
+          place-items: center;
+        }
+        .site-nav-links {
+          display: none !important;
+        }
+      }
+
+      /* ===== SCROLL REVEAL ===== */
+      .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal-scale {
+        opacity: 0;
+        transform: scale(0.92);
+        transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .reveal-scale.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .reveal-delay-1 { transition-delay: 0.08s; }
+      .reveal-delay-2 { transition-delay: 0.16s; }
+      .reveal-delay-3 { transition-delay: 0.24s; }
+      .reveal-delay-4 { transition-delay: 0.32s; }
+      .reveal-delay-5 { transition-delay: 0.40s; }
+
+      /* ===== ORBIT ENHANCEMENTS ===== */
+      @keyframes orbit-rotate {
+        from { transform: translate(-50%, -50%) rotate(0deg); }
+        to { transform: translate(-50%, -50%) rotate(360deg); }
+      }
+      @keyframes orbit-rotate-reverse {
+        from { transform: translate(-50%, -50%) rotate(360deg); }
+        to { transform: translate(-50%, -50%) rotate(0deg); }
+      }
+      @keyframes orbit-pulse {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 30px rgba(255,255,255,0.06); }
+        50% { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 0 50px rgba(255,255,255,0.12); }
+      }
+      @keyframes orbit-float {
+        0%, 100% { transform: translate(0, 0); }
+        33% { transform: translate(3px, -4px); }
+        66% { transform: translate(-2px, 3px); }
+      }
+      @keyframes orbit-dot-pulse {
+        0%, 100% { opacity: 0.7; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.15); }
+      }
+      @keyframes orbit-line-shimmer {
+        0% { opacity: 0.3; }
+        50% { opacity: 0.7; }
+        100% { opacity: 0.3; }
+      }
+      .orbit-ring.outer {
+        animation: orbit-rotate 28s linear infinite;
+      }
+      .orbit-ring.inner {
+        animation: orbit-rotate-reverse 20s linear infinite;
+      }
+      .orbit-core {
+        animation: orbit-pulse 4s ease-in-out infinite;
+      }
+      .orbit-dot {
+        animation: orbit-float 5s ease-in-out infinite;
+      }
+      .orbit-dot:nth-of-type(1) { animation-delay: -0.8s; }
+      .orbit-dot:nth-of-type(2) { animation-delay: -1.6s; }
+      .orbit-dot:nth-of-type(3) { animation-delay: -2.4s; }
+      .orbit-dot:nth-of-type(4) { animation-delay: -3.2s; }
+      .orbit-dot:nth-of-type(5) { animation-delay: -4.0s; }
+      .orbit-dot:nth-of-type(6) { animation-delay: -4.8s; }
+      .orbit-line {
+        animation: orbit-line-shimmer 3s ease-in-out infinite;
+      }
+      .orbit-line:nth-of-type(1) { animation-delay: 0s; }
+      .orbit-line:nth-of-type(2) { animation-delay: 0.7s; }
+      .orbit-line:nth-of-type(3) { animation-delay: 1.4s; }
+      .orbit-line:nth-of-type(4) { animation-delay: 2.1s; }
+
+      /* Orbit glow behind */
+      .orbit-wrap::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 80%;
+        height: 80%;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.04), transparent 65%);
+        pointer-events: none;
+        z-index: -1;
+        animation: orbit-pulse 6s ease-in-out infinite;
+      }
+
+      /* ===== HOVER LIFT ENHANCEMENTS ===== */
+      .lift {
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+      }
+      .lift:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      }
+      .card-hover {
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-6px) scale(1.01);
+        border-color: rgba(255, 255, 255, 0.22);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 40px rgba(255,255,255,0.04);
+      }
+
+      /* ===== HERO LOAD STAGGER ===== */
+      @keyframes hero-fade-up {
+        from { opacity: 0; transform: translateY(30px); filter: blur(4px); }
+        to { opacity: 1; transform: translateY(0); filter: blur(0px); }
+      }
+      .hero-load {
+        animation: hero-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .hero-load-1 { animation-delay: 0.10s; }
+      .hero-load-2 { animation-delay: 0.25s; }
+      .hero-load-3 { animation-delay: 0.40s; }
+      .hero-load-4 { animation-delay: 0.55s; }
+      .hero-load-5 { animation-delay: 0.75s; }
+      .hero-load-6 { animation-delay: 0.90s; }
+      .hero-load-7 { animation-delay: 1.05s; }
+
+      /* ===== FLOATING ANIMATION ===== */
+      @keyframes float-y {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+      .float-gentle {
+        animation: float-y 5s ease-in-out infinite;
+      }
+
+      /* ===== BUTTON SHINE ===== */
+      .btn-shine {
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-shine::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.18) 45%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.18) 55%, transparent 70%);
+        transform: translateX(-120%);
+        transition: transform 0s;
+        pointer-events: none;
+      }
+      .btn-shine:hover::after {
+        transform: translateX(120%);
+        transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      /* ===== GRADIENT BORDER SHIMMER ===== */
+      @keyframes border-shimmer {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      .shimmer-border {
+        position: relative;
+        z-index: 0;
+      }
+      .shimmer-border::before {
+        content: "";
+        position: absolute;
+        inset: -1.5px;
+        border-radius: inherit;
+        padding: 1.5px;
+        background: linear-gradient(120deg, rgba(255,255,255,0.15), rgba(255,255,255,0.35), rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+        background-size: 300% 300%;
+        animation: border-shimmer 4s ease infinite;
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .shimmer-border:hover::before {
+        opacity: 1;
+      }
+
+      /* ===== MAGNETIC BUTTON ===== */
+      .magnetic {
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      /* ===== AUTH BUTTON ===== */
+      .auth-btn-submit {
+        background: #fff;
+        color: #000;
+        border: 1px solid rgba(255, 255, 255, 0.80);
+        transition: transform 0.2s ease, filter 0.2s ease;
+      }
+      .auth-btn-submit:hover {
+        transform: translateY(-1px);
+        filter: brightness(0.97);
+      }
+
+      /* ===== SMOOTH IMAGE LOAD ===== */
+      img {
+        opacity: 1;
+        transition: opacity 0.5s ease;
+      }
+      img[loading] {
+        opacity: 0;
+      }
+    </style>
+  </head>
+
+  <body class="grain cyber-grid scanlines bg-fade text-white font-sans">
+    <div class="min-h-screen">
+      <!-- NAV -->
+      <header class="site-header mx-auto w-full max-w-[1100px] px-4 pt-3 sm:px-6 sm:pt-4">
+        <nav class="liquid-glass relative rounded-2xl min-[900px]:rounded-full">
+          <div class="site-nav-shell">
+            <div class="site-nav-brand-row">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5">
+                  <span class="h-2 w-2 rounded-full bg-white/90"></span>
+                </span>
+                <span class="truncate text-[12px] font-semibold tracking-wide sm:text-[13px]">TAVREX</span>
+              </div>
+            </div>
+            <div class="site-nav-links order-3 min-[900px]:order-2" id="desktop-nav-links">
+              <a class="nav-link-glass" href="#work">Поиск работы</a>
+              <a class="nav-link-glass" href="#market">Маркетплейс</a>
+              <a class="nav-link-glass" href="#go">Такси</a>
+              <a class="nav-link-glass" href="https://t.me/Tavrex_genichesk" target="_blank" rel="noopener noreferrer">Новости</a>
+            </div>
+            <div class="flex items-center gap-2 min-[900px]:order-3">
+              <button
+                type="button"
+                class="mobile-menu-btn min-[900px]:hidden"
+                id="mobile-menu-open"
+                aria-label="Открыть меню"
+                aria-expanded="false"
+              >
+                <span data-lucide="menu" class="h-5 w-5"></span>
+              </button>
+              <a
+                href="404.html"
+                class="btn-tavrex-id site-nav-id-btn shrink-0 cursor-pointer touch-manipulation px-3 py-2 text-[0.62rem] sm:px-4 sm:text-[0.68rem]"
+              >
+                TAVREX ID
+              </a>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <!-- Mobile Menu Overlay -->
+      <div class="mobile-menu-overlay" id="mobile-menu-overlay" aria-hidden="true">
+        <button type="button" class="mobile-menu-close" id="mobile-menu-close" aria-label="Закрыть меню">
+          <span data-lucide="x" class="h-6 w-6"></span>
+        </button>
+        <a href="#work" class="mobile-nav-link">Поиск работы</a>
+        <a href="#market" class="mobile-nav-link">Маркетплейс</a>
+        <a href="#go" class="mobile-nav-link">Такси</a>
+        <a href="https://t.me/Tavrex_genichesk" target="_blank" rel="noopener noreferrer" class="mobile-nav-link">Новости</a>
+        <a
+          href="404.html"
+          class="btn-tavrex-id mt-4 px-6 py-3 text-xs"
+        >
+          TAVREX ID
+        </a>
+      </div>
+
+      <!-- HERO -->
+      <section class="relative mx-auto w-full max-w-[1100px] px-4 pt-10 sm:px-6 sm:pt-14" id="top">
+        <div class="relative mx-auto max-w-[640px] text-center">
+          <div class="hero-load hero-load-1 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/80">
+            <span data-lucide="sparkles" class="h-3 w-3"></span>
+            Всё в одном месте
+          </div>
+          <h1 class="hero-load hero-load-2 mt-5 text-[clamp(1.6rem,5.2vw,3rem)] font-extrabold leading-[1.06] tracking-[-0.025em]">
+            TAVREX — ваша цифровая<br class="hidden md:block" />
+            экосистема Геническа
+          </h1>
+          <p class="hero-load hero-load-3 mt-5 text-[13px] leading-relaxed text-dim md:text-[14px]">
+            Сервисы «всё в одном месте» для жителей и гостей Генического муниципального округа.
+            <br class="hidden md:block" />
+            Особый фокус — <span class="text-white/80 font-semibold">TAVREX GO</span>: такси и логистика уже работают.
+          </p>
+          <div class="hero-load hero-load-4 mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a class="btn-solid btn-shine magnetic rounded-full px-6 py-2.5 text-xs font-semibold" href="404.html"
+              >Скачать APK</a
+            >
+            <a class="btn-outline magnetic rounded-full px-6 py-2.5 text-xs font-semibold" href="#driver"
+              >Устроиться водителем</a
+            >
+          </div>
+        </div>
+
+        <div class="hero-load hero-load-5 relative mx-auto mt-10 flex justify-center px-1 sm:mt-12 sm:px-2">
+          <img class="hero-logo float-gentle" src="logo.png" alt="TAVREX" width="1100" height="400" decoding="async" fetchpriority="high" />
+        </div>
+
+        <p class="hero-load hero-load-6 mx-auto mt-5 max-w-[420px] px-2 text-center text-[11px] leading-relaxed text-white/40">
+          <span class="font-semibold text-white/80">TAVREX ID</span> — единый профиль для поиска работы, маркетплейса,
+          такси и сервисов без лишних регистраций.
+        </p>
+
+        <!-- Logo cloud -->
+        <div class="hero-load hero-load-7 mt-8 flex items-center justify-center gap-8 px-2 opacity-70 md:gap-12">
+          <div class="flex items-center gap-2 text-[10px] text-white/70">
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full thin-border bg-white/5">
+              <span class="h-2 w-2 rounded-full bg-white/70"></span>
+            </span>
+            <span class="font-medium tracking-wide">GeniCity</span>
+          </div>
+          <div class="hidden items-center gap-2 text-[10px] text-white/70 sm:flex">
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full thin-border bg-white/5">
+              <span class="h-2 w-2 rounded-full bg-white/70"></span>
+            </span>
+            <span class="font-medium tracking-wide">Arabat</span>
+          </div>
+          <div class="hidden items-center gap-2 text-[10px] text-white/70 md:flex">
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full thin-border bg-white/5">
+              <span class="h-2 w-2 rounded-full bg-white/70"></span>
+            </span>
+            <span class="font-medium tracking-wide">LocalMarket</span>
+          </div>
+          <div class="hidden items-center gap-2 text-[10px] text-white/70 lg:flex">
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full thin-border bg-white/5">
+              <span class="h-2 w-2 rounded-full bg-white/70"></span>
+            </span>
+            <span class="font-medium tracking-wide">CityService</span>
+          </div>
+          <div class="flex items-center gap-2 text-[10px] text-white/70">
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full thin-border bg-white/5">
+              <span class="h-2 w-2 rounded-full bg-white/70"></span>
+            </span>
+            <span class="font-medium tracking-wide">Travel</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="news" class="mx-auto w-full max-w-[1100px] px-6 pt-12 reveal">
+        <div class="liquid-glass card-hover mx-auto max-w-[620px] rounded-2xl px-5 py-4 text-center">
+          <p class="text-[12px] leading-relaxed text-dim">
+            <span class="font-semibold text-white/80">Новости.</span>
+            Актуальные обновления экосистемы, релизы приложений и городские события — в ленте TAVREX и в push‑уведомлениях.
+          </p>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 reveal" id="go">
+        <div class="mx-auto max-w-[520px] text-center">
+          <h2 class="text-[18px] font-bold tracking-[-0.01em]">TAVREX GO уже запущен<br />в Геническе</h2>
+          <p class="mt-3 text-[12px] leading-relaxed text-dim">
+            Без звонков и лишних номеров. Откройте приложение, нажмите кнопку — и поехали.
+          </p>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="glass rounded-2xl px-6 py-5 reveal-scale reveal-delay-1">
+            <div class="text-[24px] font-extrabold tracking-tight text-white/80">1 ID</div>
+            <div class="mt-1.5 text-[11px] text-dim">Один профиль для всех сервисов</div>
+          </div>
+          <div class="glass rounded-2xl px-6 py-5 reveal-scale reveal-delay-2">
+            <div class="text-[24px] font-extrabold tracking-tight text-white/80">Go</div>
+            <div class="mt-1.5 text-[11px] text-dim">Такси и логистика по городу</div>
+          </div>
+          <div class="glass rounded-2xl px-6 py-5 reveal-scale reveal-delay-3">
+            <div class="text-[24px] font-extrabold tracking-tight text-white/80">Локально</div>
+            <div class="mt-1.5 text-[11px] text-dim">Только Геническ и окрестности</div>
+          </div>
+          <div class="glass rounded-2xl px-6 py-5 reveal-scale reveal-delay-4">
+            <div class="text-[24px] font-extrabold tracking-tight text-white/80">Умно</div>
+            <div class="mt-1.5 text-[11px] text-dim">Уведомления о заказе и статусе</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURE 1 -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 reveal">
+        <div class="grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <h3 class="text-[22px] font-extrabold leading-tight tracking-[-0.02em]" id="driver">
+              TAVREX GO — такси, которое
+              <br />
+              знает Геническ как свои пять пальцев
+            </h3>
+            <p class="mt-4 max-w-[420px] text-[12px] leading-relaxed text-dim">
+              Точная карта, понятный интерфейс и умные алгоритмы, чтобы подача была быстрой — для жителей и туристов.
+            </p>
+            <a class="mt-5 inline-flex items-center gap-2 text-[12px] font-semibold text-white/80 hover:text-white/70 transition-colors" href="404.html">
+              Скачать приложение
+              <span data-lucide="arrow-right" class="h-4 w-4 opacity-80"></span>
+            </a>
+          </div>
+
+          <div class="relative">
+            <div class="absolute -inset-6 -z-10 opacity-80 blur-3xl">
+              <div
+                class="h-full w-full"
+                style="
+                  background:
+                    radial-gradient(260px 220px at 55% 35%, rgba(255,255,255,0.04), transparent 62%),
+                    radial-gradient(300px 260px at 20% 80%, rgba(255,255,255,0.02), transparent 62%);
+                "
+              ></div>
+            </div>
+
+            <div class="liquid-glass card-hover rounded-2xl p-5 sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/6 pb-3">
+                <div>
+                  <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">Служба такси</p>
+                  <p class="mt-0.5 text-[18px] font-extrabold tracking-tight text-white">
+                    TAVREX<span class="text-white/50">.</span>Такси
+                  </p>
+                  <p class="mt-1 max-w-[240px] text-[11px] leading-4 text-dim">Заказ в пару касаний: адреса, время подачи и статус поездки — на одном экране.</p>
+                </div>
+                <span
+                  class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wide text-white/70"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-white/60"></span>
+                  Онлайн
+                </span>
+              </div>
+
+              <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label class="text-[10px] font-medium uppercase tracking-wider text-white/40">Откуда</label>
+                  <div class="mt-1 rounded-xl border border-white/6 bg-white/[0.03] px-3 py-2.5 text-[12px] font-medium text-white/90">
+                    Геническ, центр
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[10px] font-medium uppercase tracking-wider text-white/40">Куда</label>
+                  <div class="mt-1 rounded-xl border border-white/6 bg-white/[0.03] px-3 py-2.5 text-[12px] font-medium text-white/90">
+                    Арабатская стрелка
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 grid grid-cols-1 gap-2 rounded-xl border border-white/4 bg-white/[0.02] p-3 sm:grid-cols-3">
+                <div>
+                  <p class="text-[10px] text-white/40">Подача</p>
+                  <p class="mt-0.5 text-[13px] font-bold text-white">~3 мин</p>
+                </div>
+                <div class="border-l border-r border-white/4 px-2 text-center">
+                  <p class="text-[10px] text-white/40">Тариф</p>
+                  <p class="mt-0.5 text-[13px] font-bold text-white">Поездка</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[10px] text-white/40">Оплата</p>
+                  <p class="mt-0.5 text-[13px] font-bold text-white">В приложении</p>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <div class="mb-1.5 flex items-center justify-between text-[10px] text-white/40">
+                  <span>Статус заказа</span>
+                  <span class="text-white/80">Ищем водителя…</span>
+                </div>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-white/5">
+                  <div class="h-full w-[45%] rounded-full bg-gradient-to-r from-white to-white"></div>
+                </div>
+              </div>
+
+              <a
+                href="404.html"
+                class="btn-shine mt-5 flex w-full items-center justify-center rounded-xl border border-white/20 bg-white py-3 text-center text-[12px] font-bold text-black transition hover:brightness-95 hover:shadow-[0_4px_20px_rgba(255,255,255,0.12)]"
+              >
+                Вызвать такси
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURE 2 -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 reveal">
+        <div class="grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <h3 class="text-[22px] font-extrabold leading-tight tracking-[-0.02em]" id="market">
+              Market — единая витрина
+              <br />
+              местных фермеров и магазинов
+            </h3>
+            <p class="mt-4 max-w-[430px] text-[12px] leading-relaxed text-dim">
+              Заказывайте продукты и товары с доставкой. Всё локально, быстро и без лишних приложений.
+            </p>
+            <div class="mt-6 flex items-center gap-3">
+              <a class="btn-outline rounded-full px-5 py-2.5 text-xs font-semibold" href="#download">Открыть Market</a>
+              <a class="link-dim text-xs font-semibold" href="#services">Смотреть сервисы</a>
+            </div>
+          </div>
+
+          <div class="relative mx-auto w-full max-w-[480px]">
+            <div class="absolute -inset-10 -z-10 blur-3xl opacity-80">
+              <div
+                class="h-full w-full"
+                style="
+                  background:
+                    radial-gradient(260px 220px at 30% 35%, rgba(255,255,255,0.04), transparent 62%),
+                    radial-gradient(320px 260px at 75% 70%, rgba(255,255,255,0.02), transparent 62%);
+                "
+              ></div>
+            </div>
+            <div class="liquid-glass card-hover relative rounded-2xl p-5 sm:p-6">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-white/40">Маркетплейс</p>
+                  <p class="text-[15px] font-extrabold tracking-tight text-white">TAVREX Market</p>
+                </div>
+                <span
+                  class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/8 bg-white/5"
+                  aria-hidden="true"
+                >
+                  <span data-lucide="shopping-bag" class="h-4 w-4 text-white/80"></span>
+                </span>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Овощи</span>
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Молоко</span>
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Мясо</span>
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Хлеб</span>
+              </div>
+
+              <div class="mt-4 space-y-2">
+                <div class="flex items-center gap-3 rounded-xl border border-white/4 bg-white/[0.02] px-3 py-2.5 transition hover:border-white/8 hover:bg-white/[0.04]">
+                  <div class="h-11 w-11 shrink-0 rounded-lg border border-white/8 bg-gradient-to-br from-white/5 to-white/5"></div>
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-[11px] font-semibold text-white/90">Помидоры «с грядки»</p>
+                    <p class="text-[10px] text-white/40">Фермер • 2 кг</p>
+                  </div>
+                  <p class="shrink-0 text-[12px] font-bold text-white/80">189 ₽</p>
+                </div>
+                <div class="flex items-center gap-3 rounded-xl border border-white/4 bg-white/[0.02] px-3 py-2.5 transition hover:border-white/8 hover:bg-white/[0.04]">
+                  <div class="h-11 w-11 shrink-0 rounded-lg border border-white/8 bg-gradient-to-br from-white/4 to-white/4"></div>
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-[11px] font-semibold text-white/90">Молоко цельное</p>
+                    <p class="text-[10px] text-white/40">Локальный магазин • 1 л</p>
+                  </div>
+                  <p class="shrink-0 text-[12px] font-bold text-white/80">95 ₽</p>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between border-t border-white/4 pt-3">
+                <div>
+                  <p class="text-[10px] text-white/40">Корзина</p>
+                  <p class="text-[13px] font-bold text-white">3 товара</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[10px] text-white/40">К оплате</p>
+                  <p class="text-[13px] font-bold text-white">284 ₽</p>
+                </div>
+              </div>
+
+              <a
+                href="404.html"
+                class="mt-4 flex w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 py-2.5 text-[11px] font-semibold text-white/70 transition hover:bg-white/[0.08] hover:border-white/15"
+              >
+                Перейти к оформлению
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORK -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 reveal" id="work">
+        <div class="grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <h3 class="text-[22px] font-extrabold leading-tight tracking-[-0.02em]">
+              Work — вакансии с фокусом
+              <br />
+              на сезонную и локальную работу
+            </h3>
+            <p class="mt-4 max-w-[430px] text-[12px] leading-relaxed text-dim">
+              Смотрите предложения рядом, откликайтесь быстро и получайте уведомления о новых вакансиях в Геническе и окрестностях.
+            </p>
+            <div class="mt-6 flex items-center gap-3">
+              <a class="btn-outline rounded-full px-5 py-2.5 text-xs font-semibold" href="#download">Открыть Work</a>
+              <a class="link-dim text-xs font-semibold" href="#top">Наверх</a>
+            </div>
+          </div>
+
+          <div class="relative">
+            <div class="absolute -inset-8 -z-10 blur-3xl opacity-80">
+              <div
+                class="h-full w-full"
+                style="
+                  background:
+                    radial-gradient(340px 280px at 40% 35%, rgba(255,255,255,0.03), transparent 64%),
+                    radial-gradient(320px 280px at 78% 72%, rgba(255,255,255,0.02), transparent 64%);
+                "
+              ></div>
+            </div>
+            <div class="glass rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <div class="text-[11px] text-white/60">Work</div>
+                <div class="text-[11px] text-white/40">Сегодня</div>
+              </div>
+              <div class="mt-4 space-y-2">
+                <div class="flex items-center justify-between rounded-xl bg-white/[0.02] px-4 py-3 thin-border transition hover:border-white/10 hover:bg-white/[0.04]">
+                  <div>
+                    <div class="text-[11px] font-semibold text-white/90">Сезонная работа</div>
+                    <div class="mt-0.5 text-[10px] text-white/40">Геническ • Частичная занятость</div>
+                  </div>
+                  <span class="rounded-full bg-white/4 px-3 py-1 text-[10px] text-white/80 thin-border">Отклик</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl bg-white/[0.02] px-4 py-3 thin-border transition hover:border-white/10 hover:bg-white/[0.04]">
+                  <div>
+                    <div class="text-[11px] font-semibold text-white/90">Курьер / доставка</div>
+                    <div class="mt-0.5 text-[10px] text-white/40">Арабатская стрелка • Гибкий график</div>
+                  </div>
+                  <span class="rounded-full bg-white/4 px-3 py-1 text-[10px] text-white/80 thin-border">Отклик</span>
+                </div>
+              </div>
+              <div class="mt-4 h-1.5 w-full rounded-full bg-white/4"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURE 3 -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 reveal">
+        <div class="grid items-start gap-10 lg:grid-cols-2">
+          <div>
+            <h3 class="text-[22px] font-extrabold leading-tight tracking-[-0.02em]" id="services">
+              Services — мастера «на час»
+              <br />
+              и бытовые услуги
+            </h3>
+            <p class="mt-4 max-w-[440px] text-[12px] leading-relaxed text-dim">
+              Находите специалистов рядом. Прозрачные заявки, быстрый отклик и удобные статусы прямо в приложении.
+            </p>
+            <ul class="mt-5 space-y-2.5 text-[12px] text-white/80">
+              <li class="flex items-center gap-2.5">
+                <span class="h-5 w-5 rounded-full thin-border bg-white/4 grid place-items-center">
+                  <span data-lucide="check" class="h-3.5 w-3.5 text-white/80"></span>
+                </span>
+                Заказы и статусы в одном месте
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="h-5 w-5 rounded-full thin-border bg-white/4 grid place-items-center">
+                  <span data-lucide="check" class="h-3.5 w-3.5 text-white/80"></span>
+                </span>
+                Гиперлокальные предложения
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="h-5 w-5 rounded-full thin-border bg-white/4 grid place-items-center">
+                  <span data-lucide="check" class="h-3.5 w-3.5 text-white/80"></span>
+                </span>
+                Умные уведомления
+              </li>
+            </ul>
+            <div class="mt-7">
+              <a class="btn-outline rounded-full px-5 py-2.5 text-xs font-semibold" href="#download">Открыть Services</a>
+            </div>
+          </div>
+
+          <div class="relative">
+            <div class="absolute -inset-8 -z-10 blur-3xl opacity-80">
+              <div
+                class="h-full w-full"
+                style="
+                  background:
+                    radial-gradient(340px 280px at 40% 35%, rgba(255,255,255,0.03), transparent 64%),
+                    radial-gradient(320px 280px at 78% 72%, rgba(255,255,255,0.02), transparent 64%);
+                "
+              ></div>
+            </div>
+
+            <div class="liquid-glass card-hover rounded-2xl p-5 sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-white/40">Услуги рядом</p>
+                  <p class="text-[15px] font-extrabold tracking-tight text-white">TAVREX Мастера</p>
+                  <p class="mt-1 max-w-[260px] text-[11px] leading-4 text-dim">
+                    Парикмахер, маникюр, электрик, сантехник и другие — в одном каталоге с рейтингом и ценой.
+                  </p>
+                </div>
+                <span class="rounded-full border border-white/8 bg-white/5 px-2.5 py-1 text-[9px] font-semibold text-white/70"
+                  >Геническ</span>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Парикмахер</span>
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Маникюр</span>
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Электрик</span>
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Сантехник</span>
+                <span class="rounded-full border border-white/8 bg-white/4 px-2.5 py-1 text-[9px] font-medium text-white/70"
+                  >Клининг</span>
+              </div>
+
+              <div class="mt-4 space-y-2">
+                <div class="flex items-center gap-3 rounded-xl border border-white/4 bg-white/[0.02] px-3 py-2.5 transition hover:border-white/8 hover:bg-white/[0.04]">
+                  <div class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/6 bg-white/4">
+                    <span data-lucide="scissors" class="h-4 w-4 text-white/80"></span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[11px] font-semibold text-white/90">Стрижка / укладка</p>
+                    <p class="text-[10px] text-white/40">Ольга • ★ 4,9 • от 600 ₽</p>
+                  </div>
+                  <span class="shrink-0 rounded-lg border border-white/8 bg-white/5 px-2 py-1 text-[9px] font-semibold text-white/70"
+                    >Запись</span>
+                </div>
+                <div class="flex items-center gap-3 rounded-xl border border-white/4 bg-white/[0.02] px-3 py-2.5 transition hover:border-white/8 hover:bg-white/[0.04]">
+                  <div class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/6 bg-white/4">
+                    <span data-lucide="sparkles" class="h-4 w-4 text-white/80"></span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[11px] font-semibold text-white/90">Маникюр + покрытие</p>
+                    <p class="text-[10px] text-white/40">Анна • ★ 5,0 • от 900 ₽</p>
+                  </div>
+                  <span class="shrink-0 rounded-lg border border-white/8 bg-white/5 px-2 py-1 text-[9px] font-semibold text-white/70"
+                    >Запись</span>
+                </div>
+                <div class="flex items-center gap-3 rounded-xl border border-white/4 bg-white/[0.02] px-3 py-2.5 transition hover:border-white/8 hover:bg-white/[0.04]">
+                  <div class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/6 bg-white/4">
+                    <span data-lucide="zap" class="h-4 w-4 text-white/80"></span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[11px] font-semibold text-white/90">Электрик (выезд)</p>
+                    <p class="text-[10px] text-white/40">Игорь • ★ 4,8 • от 500 ₽</p>
+                  </div>
+                  <span class="shrink-0 rounded-lg border border-white/8 bg-white/5 px-2 py-1 text-[9px] font-semibold text-white/70"
+                    >Заявка</span>
+                </div>
+              </div>
+
+              <div class="mt-4 rounded-xl border border-white/4 bg-white/[0.02] px-3 py-2.5">
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="text-white/40">Сегодня свободно</span>
+                  <span class="font-semibold text-white/80">12 мастеров онлайн</span>
+                </div>
+                <div class="mt-2 h-1.5 w-full rounded-full bg-white/5">
+                  <div class="h-full w-[72%] rounded-full bg-gradient-to-r from-white to-white"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORBIT / CORE -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 reveal">
+        <div class="mx-auto max-w-[520px] text-center">
+          <h3 class="text-[20px] font-extrabold tracking-[-0.02em]">Один аккаунт —<br />все сервисы города</h3>
+          <p class="mt-3 text-[12px] leading-relaxed text-dim">
+            TAVREX связывает работу, маркет, такси и мастеров в одном приложении: меньше скачиваний — больше пользы для
+            Геническа и Арабатской стрелки.
+          </p>
+        </div>
+
+        <div class="mt-10">
+          <div class="orbit-wrap">
+            <!-- Glow layer -->
+            <div class="absolute left-1/2 top-1/2 -z-10 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[0.02] blur-3xl"></div>
+
+            <div class="orbit-ring outer"></div>
+            <div class="orbit-ring inner"></div>
+
+            <div class="orbit-core shimmer-border grid place-items-center">
+              <span data-lucide="layers" class="h-7 w-7 opacity-90"></span>
+              <div class="mt-2 h-8 w-10 rounded-xl bg-white/5 thin-border"></div>
+            </div>
+
+            <div class="orbit-line" style="--w: 205px; --rot: -25deg"></div>
+            <div class="orbit-line" style="--w: 210px; --rot: 30deg"></div>
+            <div class="orbit-line" style="--w: 215px; --rot: 160deg"></div>
+            <div class="orbit-line" style="--w: 200px; --rot: -160deg"></div>
+
+            <!-- Primary orbit dots with labels -->
+            <div class="orbit-dot" style="left: 10%; top: 40%">
+              <span data-lucide="user" class="h-4 w-4 opacity-80"></span>
+            </div>
+            <div class="orbit-dot" style="right: 12%; top: 34%">
+              <span data-lucide="cloud" class="h-4 w-4 opacity-80"></span>
+            </div>
+            <div class="orbit-dot" style="left: 16%; bottom: 18%">
+              <span data-lucide="database" class="h-4 w-4 opacity-80"></span>
+            </div>
+            <div class="orbit-dot" style="right: 18%; bottom: 22%">
+              <span data-lucide="cpu" class="h-4 w-4 opacity-80"></span>
+            </div>
+
+            <!-- Small decorative dots -->
+            <div class="orbit-dot" style="left: 23%; top: 18%; width: 26px; height: 26px; opacity: 0.85">
+              <span class="h-2 w-2 rounded-full bg-white/70"></span>
+            </div>
+            <div class="orbit-dot" style="right: 28%; top: 70%; width: 26px; height: 26px; opacity: 0.85">
+              <span class="h-2 w-2 rounded-full bg-white/60"></span>
+            </div>
+            <div class="orbit-dot" style="left: 48%; top: 6%; width: 22px; height: 22px; opacity: 0.6">
+              <span class="h-1.5 w-1.5 rounded-full bg-white/50"></span>
+            </div>
+            <div class="orbit-dot" style="right: 8%; top: 55%; width: 22px; height: 22px; opacity: 0.6">
+              <span class="h-1.5 w-1.5 rounded-full bg-white/50"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UPDATE HIGHLIGHT -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 reveal">
+        <div class="mx-auto max-w-[560px] text-center">
+          <h3 class="text-[20px] font-extrabold tracking-[-0.02em]">Ещё больше сервисов<br />в новом обновлении</h3>
+        </div>
+
+        <div class="mt-8 flex justify-center">
+          <div class="liquid-glass card-hover w-full max-w-[560px] rounded-2xl p-6 sm:p-7">
+            <p class="text-[14px] leading-relaxed text-white/80">
+              Мы расширяем экосистему: новые сценарии в маркете, удобнее такси, больше категорий мастеров и умнее уведомления
+              — всё в том же <span class="font-semibold text-white/80">TAVREX ID</span>, без новых регистраций.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/4 pt-5">
+              <div class="flex items-center gap-2 text-[11px] text-white/40">
+                <span data-lucide="rocket" class="h-4 w-4 text-white/40"></span>
+                Следите за релизами в приложении и в разделе «Новости».
+              </div>
+              <a class="btn-outline rounded-full px-4 py-2 text-[10px] font-semibold" href="https://t.me/Tavrex_genichesk" target="_blank" rel="noopener noreferrer">Открыть новости</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 reveal">
+        <div class="mx-auto max-w-[520px] text-center">
+          <h3 class="text-[20px] font-extrabold tracking-[-0.02em]">Частые<br />вопросы</h3>
+          <p class="mt-3 text-[12px] leading-relaxed text-dim">Коротко и по делу — ответы внутри.</p>
+        </div>
+
+        <div class="mx-auto mt-8 w-full max-w-[680px] space-y-3">
+          <div class="acc rounded-xl px-4 py-3 reveal-scale reveal-delay-1" data-acc>
+            <button class="flex items-center justify-between gap-4" type="button" data-acc-btn>
+              <span class="text-[11px] font-semibold text-white/90">Кто мы?</span>
+              <span data-lucide="chevron-down" class="chev h-4 w-4"></span>
+            </button>
+            <div class="acc-panel pt-3" data-acc-panel>
+              <p class="text-[11px] leading-relaxed text-dim">
+                Мы — цифровая экосистема для жителей и гостей Генического муниципального округа.
+                TAVREX объединяет сервисы города в одном приложении: работа, покупки, услуги и поездки.
+              </p>
+            </div>
+          </div>
+
+          <div class="acc rounded-xl px-4 py-3 reveal-scale reveal-delay-2" data-acc>
+            <button class="flex items-center justify-between gap-4" type="button" data-acc-btn>
+              <span class="text-[11px] font-semibold text-white/90">Что такое TAVREX?</span>
+              <span data-lucide="chevron-down" class="chev h-4 w-4"></span>
+            </button>
+            <div class="acc-panel pt-3" data-acc-panel>
+              <p class="text-[11px] leading-relaxed text-dim">
+                Это сервис по принципу «всё в одном месте». Один профиль и единый ID для всех задач: Work, Market, Go и Services.
+              </p>
+            </div>
+          </div>
+
+          <div class="acc rounded-xl px-4 py-3 reveal-scale reveal-delay-3" data-acc>
+            <button class="flex items-center justify-between gap-4" type="button" data-acc-btn>
+              <span class="text-[11px] font-semibold text-white/90">Что такое TAVREX GO?</span>
+              <span data-lucide="chevron-down" class="chev h-4 w-4"></span>
+            </button>
+            <div class="acc-panel pt-3" data-acc-panel>
+              <p class="text-[11px] leading-relaxed text-dim">
+                Это локальное такси и логистика, которые уже работают в Геническе и на Арабатской стрелке.
+                Никаких звонков — только приложение, точная карта и быстрые подачи.
+              </p>
+            </div>
+          </div>
+
+          <div class="acc rounded-xl px-4 py-3 reveal-scale reveal-delay-4" data-acc>
+            <button class="flex items-center justify-between gap-4" type="button" data-acc-btn>
+              <span class="text-[11px] font-semibold text-white/90">Кому это полезно?</span>
+              <span data-lucide="chevron-down" class="chev h-4 w-4"></span>
+            </button>
+            <div class="acc-panel pt-3" data-acc-panel>
+              <p class="text-[11px] leading-relaxed text-dim">
+                Жителям — удобные сервисы без информационного шума. Бизнесу — выход в «цифру» без создания сайта.
+                Туристам — лучший навигатор по Геническу и Арабатской стрелке.
+              </p>
+            </div>
+          </div>
+
+          <div class="acc rounded-xl px-4 py-3 reveal-scale reveal-delay-5" data-acc>
+            <button class="flex items-center justify-between gap-4" type="button" data-acc-btn>
+              <span class="text-[11px] font-semibold text-white/90">Как стать водителем TAVREX GO?</span>
+              <span data-lucide="chevron-down" class="chev h-4 w-4"></span>
+            </button>
+            <div class="acc-panel pt-3" data-acc-panel>
+              <p class="text-[11px] leading-relaxed text-dim">
+                Нажмите «Устроиться водителем» и оставьте заявку. Мы свяжемся, поможем с подключением и запуском — и вы начнёте
+                принимать заказы в своём городе.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="mx-auto w-full max-w-[1100px] px-6 pt-20 pb-20 reveal" id="download">
+        <div class="mx-auto max-w-[920px] rounded-3xl glass px-7 py-8 md:px-10 md:py-10">
+          <div class="grid items-center gap-6 md:grid-cols-[1.2fr_.8fr]">
+            <div>
+              <h3 class="text-[18px] font-extrabold tracking-[-0.02em] md:text-[22px]">
+                TAVREX GO — скачайте APK<br class="hidden md:block" />
+                и начните ездить уже сегодня
+              </h3>
+              <p class="mt-3 text-[12px] leading-relaxed text-dim">
+                Удобные поездки по Геническу и Арабатской стрелке. Для водителей — быстрый старт и понятные заказы.
+              </p>
+            </div>
+            <div class="flex md:justify-end">
+              <div class="flex flex-col gap-3 sm:flex-row">
+                <a class="btn-solid btn-shine magnetic rounded-full px-6 py-2.5 text-xs font-semibold" href="404.html"
+                  >Скачать APK</a
+                >
+                <a class="btn-outline magnetic rounded-full px-6 py-2.5 text-xs font-semibold" href="#driver"
+                  >Устроиться водителем</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="mx-auto mt-14 max-w-[1100px] px-2">
+          <div class="px-4 pb-12 pt-12 text-center">
+            <p class="text-sm font-semibold tracking-wide text-white/80">TAVREX</p>
+            <p class="mt-8 text-[11px] text-white/30">© 2026 TAVREX. Все права защищены.</p>
+            <p class="mt-2 text-[11px] text-white/30">TAVREX — Всё в одном месте.</p>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Модальное окно: вход по TAVREX ID -->
+    <div id="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="auth-panel w-full max-w-[420px] overflow-hidden rounded-[1.25rem] border border-white/8 bg-[#000] p-0 shadow-none">
+        <div class="border-b border-white/6 px-6 py-4">
+          <h2 id="auth-modal-title" class="text-lg font-bold tracking-tight text-white">Вход в TAVREX ID</h2>
+          <p class="mt-1 text-[11px] leading-relaxed text-white/40">Укажите идентификатор и ФИО. Демо: ID <span class="font-mono text-white/80">2006</span></p>
+        </div>
+        <form id="auth-form" class="space-y-4 px-6 py-5">
+          <div>
+            <label for="auth-tid" class="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-white/40">TAVREX ID</label>
+            <input
+              id="auth-tid"
+              name="tid"
+              type="text"
+              inputmode="numeric"
+              autocomplete="username"
+              placeholder="например 2006"
+              class="w-full rounded-xl border border-white/6 bg-[#000] px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/5"
+              required
+            />
+          </div>
+          <div>
+            <label for="auth-fio" class="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-white/40">ФИО</label>
+            <input
+              id="auth-fio"
+              name="fio"
+              type="text"
+              autocomplete="name"
+              placeholder="Иванов Иван Иванович"
+              class="w-full rounded-xl border border-white/6 bg-[#000] px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/5"
+              required
+            />
+          </div>
+          <p id="auth-error" class="hidden text-[11px] text-red-400/90" role="alert"></p>
+          <button type="submit" class="auth-btn-submit w-full rounded-xl py-3 text-sm font-semibold">
+            Войти
+          </button>
+          <a
+            href="https://t.me/tavrex_bot"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/8 py-2.5 text-[11px] font-medium text-white/70 transition hover:border-white/15 hover:bg-white/5"
+          >
+            <span data-lucide="send" class="h-3.5 w-3.5"></span>
+            Зарегистрироваться через Telegram
+          </a>
+        </form>
+        <div class="border-t border-white/6 px-6 py-3 text-center">
+          <button type="button" id="close-auth-modal" class="text-[11px] text-white/40 transition hover:text-white/80">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ===== BODY LOCK UTILITY =====
+      window._bodyLockCount = 0;
+      window.lockBody = function() {
+        window._bodyLockCount++;
+        if (window._bodyLockCount === 1) document.body.style.overflow = 'hidden';
+      };
+      window.unlockBody = function() {
+        window._bodyLockCount = Math.max(0, window._bodyLockCount - 1);
+        if (window._bodyLockCount === 0) document.body.style.overflow = '';
+      };
+
+      // ===== MAGNETIC BUTTONS =====
+      (function() {
+        const magnets = document.querySelectorAll('.magnetic');
+        if (!magnets.length) return;
+        magnets.forEach(function(btn) {
+          btn.addEventListener('mousemove', function(e) {
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            btn.style.transform = 'translate(' + (x * 0.18) + 'px, ' + (y * 0.18) + 'px)';
+          });
+          btn.addEventListener('mouseleave', function() {
+            btn.style.transform = '';
+          });
+        });
+      })();
+
+      // ===== STICKY NAVBAR =====
+      (function() {
+        const header = document.querySelector('.site-header');
+        if (!header) return;
+        let ticking = false;
+        function updateHeader() {
+          if (window.scrollY > 20) {
+            header.classList.add('scrolled');
+          } else {
+            header.classList.remove('scrolled');
+          }
+          ticking = false;
+        }
+        window.addEventListener('scroll', function() {
+          if (!ticking) {
+            requestAnimationFrame(updateHeader);
+            ticking = true;
+          }
+        }, { passive: true });
+        updateHeader();
+      })();
+
+      // ===== MOBILE MENU =====
+      (function() {
+        const openBtn = document.getElementById('mobile-menu-open');
+        const closeBtn = document.getElementById('mobile-menu-close');
+        const overlay = document.getElementById('mobile-menu-overlay');
+        const mobileLinks = overlay.querySelectorAll('.mobile-nav-link, a[href="404.html"]');
+
+        function openMenu() {
+          overlay.classList.add('open');
+          openBtn.setAttribute('aria-expanded', 'true');
+          overlay.setAttribute('aria-hidden', 'false');
+          window.lockBody();
+        }
+        function closeMenu() {
+          overlay.classList.remove('open');
+          openBtn.setAttribute('aria-expanded', 'false');
+          overlay.setAttribute('aria-hidden', 'true');
+          window.unlockBody();
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openMenu);
+        if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+        mobileLinks.forEach(function(link) {
+          link.addEventListener('click', closeMenu);
+        });
+      })();
+
+      // ===== SCROLL REVEAL =====
+      (function() {
+        const reveals = document.querySelectorAll('.reveal, .reveal-scale');
+        if (!reveals.length) return;
+        const observer = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        reveals.forEach(function(el) { observer.observe(el); });
+      })();
+    </script>
+
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
+
